@@ -27,14 +27,26 @@ void LoadTex(Texture& tex, string filename) {
 void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
     if (Keyboard::isKeyPressed(Keyboard::Up)) {
         Vector2f newPos(crossbow.getCenter());
-        newPos.y = newPos.y - (KB_SPEED * elapsedMS);
+        newPos.y = newPos.y - 20;
+        newPos.x = 599;
         crossbow.setCenter(newPos);
     }
     if (Keyboard::isKeyPressed(Keyboard::Down)) {
         Vector2f newPos(crossbow.getCenter());
-        newPos.y = newPos.y + (KB_SPEED * elapsedMS);
+        newPos.y = newPos.y + 20;
+		newPos.x = 599;
         crossbow.setCenter(newPos);
     }
+    if (Keyboard::isKeyPressed(Keyboard::Left)) {
+        Vector2f newPos(crossbow.getCenter());
+        newPos.x = newPos.x - (KB_SPEED * elapsedMS);
+        crossbow.setCenter(newPos);
+	}
+    if (Keyboard::isKeyPressed(Keyboard::Right)) {
+        Vector2f newPos(crossbow.getCenter());
+        newPos.x = newPos.x + (KB_SPEED * elapsedMS);
+        crossbow.setCenter(newPos);
+	}
 }
 
 Vector2f GetTextSize(Text text) {
@@ -77,7 +89,6 @@ int main()
     LoadTex(arrowTex, "images/arrow.png");
     arrow.setTexture(arrowTex);
     bool drawingArrow(false);
-    bool drawingDuck(false);
     bool GameOver(false);
 
     PhysicsRectangle top;
@@ -97,15 +108,14 @@ int main()
     right.setCenter(Vector2f(600, 300));
     right.setStatic(true);
     world.AddPhysicsBody(right);
-
     Texture redTex;
     LoadTex(redTex, "images/ducklet.png");
     PhysicsShapeList<PhysicsSprite> ducks;
-
-    left.onCollision = [&drawingArrow, &world, &arrow]
+    PhysicsShapeList<PhysicsSprite> arrowsList;
+    left.onCollision = [&drawingArrow, &world, &arrow, &arrows, &arrowsList]
     (PhysicsBodyCollisionResult result) {
-        drawingArrow = false;
         world.RemovePhysicsBody(arrow);
+		arrowsList.QueueRemove(arrow);
         };
     Font fnt;
     if (!fnt.loadFromFile("arial.ttf")) {
@@ -116,6 +126,7 @@ int main()
     Time lastTime(clock.getElapsedTime());
     Time currentTime(lastTime);
     long duckMS(0);
+	long beerMS(0);
     while ((arrows > 0) || drawingArrow) {
         currentTime = clock.getElapsedTime();
         Time deltaTime = currentTime - lastTime;
@@ -123,12 +134,17 @@ int main()
         if (deltaMS > 9) {
             lastTime = currentTime;
             duckMS = duckMS + deltaMS;
+			beerMS = beerMS + deltaMS;
             world.UpdatePhysics(deltaMS);
             MoveCrossbow(crossBow, deltaMS);
-            if (Keyboard::isKeyPressed(Keyboard::Space) &&
-                !drawingArrow) {
-                drawingArrow = true;
+            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS>=1000) {
+				beerMS = 0;
+                PhysicsSprite& arrow = arrowsList.Create();
                 arrow.setCenter(crossBow.getCenter());
+                arrow.setVelocity(Vector2f(-1, 0));
+                world.AddPhysicsBody(arrow);
+                arrow.setTexture(arrowTex);
+                Vector2f sz = arrow.getSize();
                 arrow.setVelocity(Vector2f(-1, 0));
                 world.AddPhysicsBody(arrow);
 
@@ -144,14 +160,14 @@ int main()
                     duck.setVelocity(Vector2f(0.5, 0));
                     world.AddPhysicsBody(duck);
                     duck.onCollision =
-                        [&drawingArrow, &world, &arrow, &duck, &ducks, &score, &right, &arrows, &left]
+                        [&drawingArrow, &world, &arrow, &duck, &ducks, &score, &right, &arrows, &left, &arrowsList]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == arrow) {
                             //popSound.play();
                             drawingArrow = false;
                             world.RemovePhysicsBody(arrow);
+							arrowsList.QueueRemove(arrow);
 							duck.setVelocity(Vector2f(-0.5, 0));
-                            score += 10;
                         }
                         else if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             world.RemovePhysicsBody(duck);
@@ -161,6 +177,7 @@ int main()
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
                             world.RemovePhysicsBody(duck);
                             ducks.QueueRemove(duck);
+                            score += 10;
                         }
                         }
                     ;
@@ -168,9 +185,9 @@ int main()
             }
 
 
-            window.clear();
-            if (drawingArrow) {
-                window.draw(arrow);
+            window.clear(Color(0,0,0));
+            for (PhysicsShape& arrow : arrowsList) {
+                window.draw((PhysicsSprite&)arrow);
             }
             ducks.DoRemovals();
             for (PhysicsShape& duck : ducks) {
@@ -187,6 +204,7 @@ int main()
             arrowCountText.setFont(fnt);
             arrowCountText.setPosition(Vector2f(20 - GetTextSize(arrowCountText).x, 550));
             window.draw(arrowCountText);
+			window.draw(right);
             //world.VisualizeAllBounds(window);
             window.display();
         }
