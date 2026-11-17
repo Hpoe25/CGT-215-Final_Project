@@ -87,10 +87,8 @@ int main()
     LoadTex(cbowTex, "images/crossbow.png");
     crossBow.setTexture(cbowTex);
     Vector2f sz = crossBow.getSize();
-    crossBow.setCenter(Vector2f(599,
+    crossBow.setCenter(Vector2f(400,
         600 - (sz.y / 2)));
-
-    PhysicsSprite arrow;
     Texture arrowTex;
     LoadTex(arrowTex, "images/arrow.png");
     bool drawingArrow(false);
@@ -127,7 +125,6 @@ int main()
     Time currentTime(lastTime);
     long duckMS(0);
 	long beerMS(0);
-	long moveMS(0);
     while ((arrows > 0)) {
         currentTime = clock.getElapsedTime();
         Time deltaTime = currentTime - lastTime;
@@ -136,31 +133,29 @@ int main()
             lastTime = currentTime;
             duckMS = duckMS + deltaMS;
 			beerMS = beerMS + deltaMS;
-			moveMS = moveMS + deltaMS;
             world.UpdatePhysics(deltaMS);
             MoveCrossbow(crossBow, deltaMS);
             //popSound.play();
             if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS>=1000) {
-				beerMS = 0;
                 PhysicsSprite& arrow = arrowsList.Create();
-                arrow.setCenter(crossBow.getCenter());
+				beerMS = 0;
+				Vector2f cpos = crossBow.getCenter();
+                arrow.setCenter(Vector2f(cpos.x - 50, cpos.y));
                 arrow.setVelocity(Vector2f(-1, 0));
                 world.AddPhysicsBody(arrow);
                 arrow.setTexture(arrowTex);
                 Vector2f sz = arrow.getSize();
                 arrow.setVelocity(Vector2f(-1, 0));
                 world.AddPhysicsBody(arrow);
-                arrow.onCollision = [&drawingArrow, &world, &arrow, &arrows, &arrowsList, &left, &right](PhysicsBodyCollisionResult result) {
+                arrow.onCollision = [&world, &arrow, &arrows, &arrowsList, &left, &right, &crossBow](PhysicsBodyCollisionResult result) {
                     if (result.object2 == left) {
+                        world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
-                        world.RemovePhysicsBody(arrow);
                         //arrows = arrows - .5; // lose an arrow when it reaches the left side of the screen
                     }
-                    else if (result.object2 == right) {
+                    else if (result.object2 == crossBow) {
                         arrowsList.QueueRemove(arrow);
-                        world.RemovePhysicsBody(arrow);
-                        arrow.setVelocity(Vector2f(0, 0));
-                        //arrows = arrows - 1; // lose an arrow when it reaches the right side of the screen
+                        world.RemovePhysicsBody(result.object1);
                     };
                     };
             }
@@ -175,14 +170,11 @@ int main()
                     duck.setVelocity(Vector2f(0.5, 0));
                     world.AddPhysicsBody(duck);
                     duck.onCollision =
-                        [&drawingArrow, &world, &arrow, &duck, &ducks, &score, &right, &arrows, &left, &arrowsList]
+                        [&drawingArrow, &world, &duck, &ducks, &score, &right, &arrows, &left, &arrowsList]
                         (PhysicsBodyCollisionResult result) {
-                        if (result.object2 == arrow) {
-							duck.setVelocity(Vector2f(-0.5, 0));
-                        }
-                        else if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
-                            world.RemovePhysicsBody(duck);
+                        if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             ducks.QueueRemove(duck);
+							world.RemovePhysicsBody(duck);
 							arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen
                         }
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
@@ -217,6 +209,7 @@ int main()
             arrowCountText.setPosition(Vector2f(20 - GetTextSize(arrowCountText).x, 550));
             window.draw(arrowCountText);
 			window.draw(right);
+			arrowsList.DoRemovals();
             //world.VisualizeAllBounds(window);
             window.display();
         }
