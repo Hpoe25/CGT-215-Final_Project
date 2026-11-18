@@ -93,6 +93,7 @@ int main()
     LoadTex(arrowTex, "images/arrow.png");
     bool drawingArrow(false);
     bool GameOver(false);
+	world.AddPhysicsBody(crossBow);
 
     PhysicsRectangle top;
     top.setSize(Vector2f(800, 10));
@@ -145,17 +146,16 @@ int main()
                 world.AddPhysicsBody(arrow);
                 arrow.setTexture(arrowTex);
                 Vector2f sz = arrow.getSize();
-                arrow.setVelocity(Vector2f(-1, 0));
-                world.AddPhysicsBody(arrow);
-                arrow.onCollision = [&world, &arrow, &arrows, &arrowsList, &left, &right, &crossBow](PhysicsBodyCollisionResult result) {
+                arrow.onCollision = [&world, &arrow, &arrows, &arrowsList, &left, &right, &crossBow, &score](PhysicsBodyCollisionResult result) {
                     if (result.object2 == left) {
                         world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
-                        //arrows = arrows - .5; // lose an arrow when it reaches the left side of the screen
+                        arrows = arrows - 1;
                     }
                     else if (result.object2 == crossBow) {
                         arrowsList.QueueRemove(arrow);
                         world.RemovePhysicsBody(result.object1);
+						score += 20; // gain points when the arrow hits the crossbow
                     };
                     };
             }
