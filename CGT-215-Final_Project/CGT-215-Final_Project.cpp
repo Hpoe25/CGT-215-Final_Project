@@ -23,7 +23,7 @@ void LoadTex(Texture& tex, string filename) {
         cout << "Could not load " << filename << endl;
     }
 }
-bool atEdge = true;
+bool atEdge = false;
 long waitMS(0);
 void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
     if (Keyboard::isKeyPressed(Keyboard::Up) && atEdge) {
@@ -89,6 +89,8 @@ int main()
     Vector2f sz = crossBow.getSize();
     crossBow.setCenter(Vector2f(599,
         600 - (sz.y / 2)));
+	crossBow.setStatic(true);
+	//world.AddPhysicsBody(crossBow);
     Texture arrowTex;
     LoadTex(arrowTex, "images/arrow.png");
     bool drawingArrow(false);
@@ -145,7 +147,7 @@ int main()
             world.UpdatePhysics(deltaMS);
             MoveCrossbow(crossBow, deltaMS);
             //popSound.play();
-            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS>=1000) {
+            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS>=1000 && !atEdge) {
                 PhysicsSprite& arrow = arrowsList.Create();
 				beerMS = 0;
 				Vector2f cpos = crossBow.getCenter();
@@ -165,9 +167,13 @@ int main()
                         world.RemovePhysicsBody(result.object1);
                         score += 20; // gain points when the arrow hits the crossbow
                     }
+                    else if (result.object2 == right) {
+                        world.RemovePhysicsBody(result.object1);
+                        arrowsList.QueueRemove(arrow);
                     };
+					};
             }
-            if (duckMS > 4000) { //the speed at which the ducks appear
+            if (duckMS > 1000) { //the speed at which the ducks appear
                 duckMS = 0;
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& duck = ducks.Create();
@@ -177,21 +183,22 @@ int main()
                     duck.setCenter(Vector2f(x, 500 + (sz.y / 2)));
                     duck.setVelocity(Vector2f(0.5, 0));
                     world.AddPhysicsBody(duck);
+
                     duck.onCollision =
-                        [&drawingArrow, &world, &duck, &ducks, &score, &right, &arrows, &left, &arrowsList, &popSound]
+                        [&drawingArrow, &world, &duck, &ducks, &score, &right, &arrows, &left, &arrowsList, &popSound, &crossBow]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             ducks.QueueRemove(duck);
-							world.RemovePhysicsBody(duck);
-							arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen
-							popSound.play();
+                            world.RemovePhysicsBody(duck);
+                            arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen
+                            popSound.play();
                         }
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
                             world.RemovePhysicsBody(duck);
                             ducks.QueueRemove(duck);
                             score += 10;
-							popSound.play();
-                        }
+                            popSound.play();
+                        };
                         }
 
                     ;
