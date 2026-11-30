@@ -24,6 +24,7 @@ void LoadTex(Texture& tex, string filename) {
     }
 }
 bool atEdge = false;
+bool byTapper = true;
 long waitMS(0);
 void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
     if (Keyboard::isKeyPressed(Keyboard::Up) && atEdge) {
@@ -32,7 +33,7 @@ void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
         newPos.x = 599;
         crossbow.setCenter(newPos);
 		atEdge = false;
-
+		byTapper = true;
     }
     if (Keyboard::isKeyPressed(Keyboard::Down) && atEdge) {
         Vector2f newPos(crossbow.getCenter());
@@ -40,18 +41,19 @@ void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
 		newPos.x = 599;
         crossbow.setCenter(newPos);
 		atEdge = false;
+		byTapper = true;
     }
     if (Keyboard::isKeyPressed(Keyboard::Left)) {
         Vector2f newPos(crossbow.getCenter());
         newPos.x = newPos.x - (KB_SPEED * elapsedMS);
         crossbow.setCenter(newPos);
-		atEdge = true;
+		byTapper = false;
 	}
     if (Keyboard::isKeyPressed(Keyboard::Right)) {
         Vector2f newPos(crossbow.getCenter());
         newPos.x = newPos.x + (KB_SPEED * elapsedMS);
         crossbow.setCenter(newPos);
-		atEdge = true;
+		byTapper = false;
 	}
 }
 
@@ -84,7 +86,7 @@ int main()
     
     PhysicsSprite& crossBow = *new PhysicsSprite();
     Texture cbowTex;
-    LoadTex(cbowTex, "images/crossbow.png");
+    LoadTex(cbowTex, "images/bartender.png");
     crossBow.setTexture(cbowTex);
     Vector2f sz = crossBow.getSize();
     crossBow.setCenter(Vector2f(599,
@@ -133,6 +135,7 @@ int main()
 	long customerMS(0);
 	long jockMS(0);
 	long patronMS(0);
+	long moveMS(0);
     while ((arrows > 0)) {
         currentTime = clock.getElapsedTime();
         Time deltaTime = currentTime - lastTime;
@@ -144,10 +147,11 @@ int main()
 			customerMS = customerMS + deltaMS;
 			jockMS = jockMS + deltaMS;
 			patronMS = patronMS + deltaMS;
+			moveMS = moveMS + deltaMS;
             world.UpdatePhysics(deltaMS);
             MoveCrossbow(crossBow, deltaMS);
             //popSound.play();
-            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS>=1000 && !atEdge) {
+            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS>=1000 && byTapper) {
                 PhysicsSprite& arrow = arrowsList.Create();
 				beerMS = 0;
 				Vector2f cpos = crossBow.getCenter();
@@ -290,6 +294,10 @@ int main()
                         }
                     ;
                 }
+                if (moveMS >= 50) {
+					moveMS = 0;
+					atEdge = true;
+                }
             }
 
 
@@ -326,7 +334,6 @@ int main()
             arrowCountText.setFont(fnt);
             arrowCountText.setPosition(Vector2f(20 - GetTextSize(arrowCountText).x, 550));
             window.draw(arrowCountText);
-			window.draw(right);
 			arrowsList.DoRemovals();
             //world.VisualizeAllBounds(window);
             window.display();
