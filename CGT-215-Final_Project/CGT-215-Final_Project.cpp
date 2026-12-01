@@ -78,7 +78,7 @@ int main()
     popSound.setBuffer(popBuffer);
 
     Music music;
-    if (!music.openFromFile("circus.ogg")) {
+    if (!music.openFromFile("Tapper_music.ogg")) {
         cout << "Failed to load circus.ogg ";
         exit(6);
     }
@@ -308,8 +308,7 @@ int main()
 
 
 
-            window.clear(Color(200,0,0));
-            window.draw(background);
+            window.clear(Color(0,0,0));
             for (PhysicsShape& arrow : arrowsList) {
                 window.draw((PhysicsSprite&)arrow);
             }
