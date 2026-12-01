@@ -86,6 +86,8 @@ int main()
     
     PhysicsSprite& crossBow = *new PhysicsSprite();
     Texture cbowTex;
+    Texture backgroundTex;
+    LoadTex(backgroundTex, "images/backgrd.jpg");
     LoadTex(cbowTex, "images/bartender.png");
     crossBow.setTexture(cbowTex);
     Vector2f sz = crossBow.getSize();
@@ -115,6 +117,10 @@ int main()
     right.setCenter(Vector2f(600, 300));
     right.setStatic(true);
     world.AddPhysicsBody(right);
+
+    PhysicsRectangle background;
+	background.setSize(Vector2f(800, 600));
+	background.setCenter(Vector2f(400, 300));
     Texture redTex;
     LoadTex(redTex, "images/ducklet.png");
     PhysicsShapeList<PhysicsSprite> ducks;
@@ -302,7 +308,8 @@ int main()
 
 
 
-            window.clear(Color(0,0,0));
+            window.clear(Color(200,0,0));
+            window.draw(background);
             for (PhysicsShape& arrow : arrowsList) {
                 window.draw((PhysicsSprite&)arrow);
             }
