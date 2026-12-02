@@ -70,8 +70,8 @@ int main()
     int arrows(3); // number of arrows the player has
 
     SoundBuffer popBuffer;
-    if (!popBuffer.loadFromFile("balloonpop.ogg")) {
-        cout << "coul not load balloonpop.ogg" << endl;
+    if (!popBuffer.loadFromFile("points.ogg")) {
+        cout << "coul not load points.ogg" << endl;
         exit(5);
     }
     Sound popSound;
@@ -96,7 +96,7 @@ int main()
 	crossBow.setStatic(true);
 	//world.AddPhysicsBody(crossBow);
     Texture arrowTex;
-    LoadTex(arrowTex, "images/arrow.png");
+    LoadTex(arrowTex, "images/beer.png");
     bool drawingArrow(false);
     bool GameOver(false);
 
@@ -108,7 +108,7 @@ int main()
 
     PhysicsRectangle left;
     left.setSize(Vector2f(10, 600));
-    left.setCenter(Vector2f(100, 300));
+    left.setCenter(Vector2f(0, 300));
     left.setStatic(true);
     world.AddPhysicsBody(left);
 
@@ -122,7 +122,7 @@ int main()
 	background.setSize(Vector2f(800, 600));
 	background.setCenter(Vector2f(400, 300));
     Texture redTex;
-    LoadTex(redTex, "images/ducklet.png");
+    LoadTex(redTex, "images/person.png");
     PhysicsShapeList<PhysicsSprite> ducks;
     PhysicsShapeList<PhysicsSprite> arrowsList;
 	PhysicsShapeList<PhysicsSprite> customers;
@@ -161,7 +161,7 @@ int main()
                 PhysicsSprite& arrow = arrowsList.Create();
 				beerMS = 0;
 				Vector2f cpos = crossBow.getCenter();
-                arrow.setCenter(Vector2f(cpos.x - 50, cpos.y));
+                arrow.setCenter(Vector2f(cpos.x - 80, cpos.y));
                 arrow.setVelocity(Vector2f(-1, 0));
                 world.AddPhysicsBody(arrow);
                 arrow.setTexture(arrowTex);
@@ -188,7 +188,7 @@ int main()
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& duck = ducks.Create();
                     duck.setTexture(redTex);
-                    int x = 200 + ((700 / 5) * i);
+                    int x = 100 + ((700 / 5) * i);
                     Vector2f sz = duck.getSize();
                     duck.setCenter(Vector2f(x, 500 + (sz.y / 2)));
                     duck.setVelocity(Vector2f(0.5, 0));
@@ -219,7 +219,7 @@ int main()
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& customer = customers.Create();
                     customer.setTexture(redTex);
-                    int x = 200 + ((700 / 5) * i);
+                    int x = 100 + ((700 / 5) * i);
                     Vector2f sz = customer.getSize();
                     customer.setCenter(Vector2f(x, 350 + (sz.y / 2)));
                     customer.setVelocity(Vector2f(0.5, 0));
@@ -248,7 +248,7 @@ int main()
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& jock = jocks.Create();
                     jock.setTexture(redTex);
-                    int x = 200 + ((700 / 5) * i);
+                    int x = 100 + ((700 / 5) * i);
                     Vector2f sz = jock.getSize();
                     jock.setCenter(Vector2f(x, 200 + (sz.y / 2)));
                     jock.setVelocity(Vector2f(0.5, 0));
@@ -277,7 +277,7 @@ int main()
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& patron = patrons.Create();
                     patron.setTexture(redTex);
-                    int x = 200 + ((700 / 5) * i);
+                    int x = 100 + ((700 / 5) * i);
                     Vector2f sz = patron.getSize();
                     patron.setCenter(Vector2f(x, 50 + (sz.y / 2)));
                     patron.setVelocity(Vector2f(0.5, 0));
@@ -300,7 +300,7 @@ int main()
                         }
                     ;
                 }
-                if (moveMS >= 50) {
+                if (moveMS >= 0) {
 					moveMS = 0;
 					atEdge = true;
                 }
