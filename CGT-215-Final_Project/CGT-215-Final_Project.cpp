@@ -25,17 +25,26 @@ void LoadTex(Texture& tex, string filename) {
 }
 bool atEdge = false;
 bool byTapper = true;
+bool topPos = false;
+bool bottomPos = false;
 long waitMS(0);
 void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
-    if (Keyboard::isKeyPressed(Keyboard::Up) && atEdge) {
+    if (Keyboard::isKeyPressed(Keyboard::Up) && atEdge && !topPos) {
         Vector2f newPos(crossbow.getCenter());
         newPos.y = newPos.y - 150;
         newPos.x = 599;
         crossbow.setCenter(newPos);
         atEdge = false;
         byTapper = true;
+		topPos = false;
+        if (newPos.y > 150) {
+            topPos = false;
+        }
+        else {
+            topPos = true;
+		}
     }
-    if (Keyboard::isKeyPressed(Keyboard::Down) && atEdge) {
+    if (Keyboard::isKeyPressed(Keyboard::Down) && atEdge && !bottomPos) {
         Vector2f newPos(crossbow.getCenter());
         newPos.y = newPos.y + 150;
         newPos.x = 599;
@@ -82,7 +91,7 @@ int main()
         cout << "Failed to load circus.ogg ";
         exit(6);
     }
-    music.play();
+    //music.play();
 
     PhysicsSprite& crossBow = *new PhysicsSprite();
     Texture cbowTex;
@@ -121,6 +130,27 @@ int main()
     PhysicsRectangle background;
     background.setSize(Vector2f(800, 600));
     background.setCenter(Vector2f(400, 300));
+	background.setFillColor(Color(0, 100, 0));
+
+	PhysicsRectangle bar;
+	bar.setSize(Vector2f(700, 50));
+	bar.setCenter(Vector2f(200, 600));
+	bar.setFillColor(Color(100, 0, 0));
+
+    PhysicsRectangle counter;
+	counter.setSize(Vector2f(700, 50));
+	counter.setCenter(Vector2f(200, 450));
+	counter.setFillColor(Color(100, 0, 0));
+
+	PhysicsRectangle counter2;
+	counter2.setSize(Vector2f(700, 50));
+	counter2.setCenter(Vector2f(200, 300));
+	counter2.setFillColor(Color(100, 0, 0));
+
+	PhysicsRectangle counter3;
+	counter3.setSize(Vector2f(700, 50));
+	counter3.setCenter(Vector2f(200, 150));
+	counter3.setFillColor(Color(100, 0, 0));
     Texture redTex;
     LoadTex(redTex, "images/person.png");
     PhysicsShapeList<PhysicsSprite> ducks;
@@ -143,6 +173,18 @@ int main()
     long patronMS(0);
     long moveMS(0);
     while ((arrows > 0)) {
+        if (crossBow.getCenter().y == 600 - (sz.y / 2)) {
+            bottomPos = true;
+        }
+        else{
+            bottomPos = false;
+        }
+        if (crossBow.getCenter().y == 150 - (sz.y / 2)) {
+            topPos = true;
+		}
+        else {
+            topPos = false;
+        }
         currentTime = clock.getElapsedTime();
         Time deltaTime = currentTime - lastTime;
         long deltaMS = deltaTime.asMilliseconds();
@@ -157,11 +199,11 @@ int main()
             world.UpdatePhysics(deltaMS);
             MoveCrossbow(crossBow, deltaMS);
             //popSound.play();
-            if (moveMS >= 1000) {
+            if (moveMS >= 300) {
                 moveMS = 0;
                 atEdge = true;
             }
-            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS >= 1000 && byTapper) {
+            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS >= 200 && byTapper) {
                 PhysicsSprite& arrow = arrowsList.Create();
                 beerMS = 0;
                 Vector2f cpos = crossBow.getCenter();
@@ -218,7 +260,7 @@ int main()
                     ;
                 }
             }
-            if (customerMS > 4000) { //the speed at which the ducks appear
+            if (customerMS > 5000) { //the speed at which the ducks appear
                 customerMS = 0;
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& customer = customers.Create();
@@ -247,7 +289,7 @@ int main()
                     ;
                 }
             }
-            if (jockMS > 6000) { //the speed at which the ducks appear
+            if (jockMS > 5500) { //the speed at which the ducks appear
                 jockMS = 0;
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& jock = jocks.Create();
@@ -276,7 +318,7 @@ int main()
                     ;
                 }
             }
-            if (patronMS > 1000) { //the speed at which the ducks appear
+            if (patronMS > 3000) { //the speed at which the ducks appear
                 patronMS = 0;
                 for (int i(0); i < 1; i++) { //makes the ducks appear in a line instead of all at once
                     PhysicsSprite& patron = patrons.Create();
@@ -309,9 +351,7 @@ int main()
 
 
             window.clear(Color(0, 0, 0));
-            for (PhysicsShape& arrow : arrowsList) {
-                window.draw((PhysicsSprite&)arrow);
-            }
+            window.draw(background);
             ducks.DoRemovals();
             for (PhysicsShape& duck : ducks) {
                 window.draw((PhysicsSprite&)duck);
@@ -324,6 +364,13 @@ int main()
             }
             for (PhysicsShape& patron : patrons) {
                 window.draw((PhysicsSprite&)patron);
+            }
+            window.draw(bar);
+			window.draw(counter);
+			window.draw(counter2);
+			window.draw(counter3);
+            for (PhysicsShape& arrow : arrowsList) {
+                window.draw((PhysicsSprite&)arrow);
             }
             patrons.DoRemovals();
             jocks.DoRemovals();
