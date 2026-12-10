@@ -36,13 +36,6 @@ void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
         crossbow.setCenter(newPos);
         atEdge = false;
         byTapper = true;
-		topPos = false;
-        if (newPos.y > 150) {
-            topPos = false;
-        }
-        else {
-            topPos = true;
-		}
     }
     if (Keyboard::isKeyPressed(Keyboard::Down) && atEdge && !bottomPos) {
         Vector2f newPos(crossbow.getCenter());
@@ -60,7 +53,7 @@ Vector2f GetTextSize(Text text) {
 }
 
 int main()
- {
+{
     RenderWindow window(VideoMode(800, 600), "Duck Shooter");
     World world(Vector2f(0, 0));
     int score(0);
@@ -71,15 +64,15 @@ int main()
         cout << "coul not load points.ogg" << endl;
         exit(5);
     }
-	SoundBuffer loseBuffer;
+    SoundBuffer loseBuffer;
     if (!loseBuffer.loadFromFile("lose.ogg")) {
         cout << "coul not load lose.ogg" << endl;
         exit(5);
-	}
+    }
     Sound popSound;
     popSound.setBuffer(popBuffer);
-	Sound loseSound;
-	loseSound.setBuffer(loseBuffer);
+    Sound loseSound;
+    loseSound.setBuffer(loseBuffer);
 
     Music music;
     if (!music.openFromFile("Tapper_music.ogg")) {
@@ -91,8 +84,10 @@ int main()
     PhysicsSprite& crossBow = *new PhysicsSprite();
     Texture cbowTex;
     Texture backgroundTex;
+	Texture testTex;
     LoadTex(backgroundTex, "images/backgrd.jpg");
     LoadTex(cbowTex, "images/bartender.png");
+    LoadTex(testTex, "images/emptyBeer.png");
     crossBow.setTexture(cbowTex);
     Vector2f sz = crossBow.getSize();
     crossBow.setCenter(Vector2f(750,
@@ -124,27 +119,27 @@ int main()
     PhysicsRectangle background;
     background.setSize(Vector2f(800, 600));
     background.setCenter(Vector2f(400, 300));
-	background.setFillColor(Color(0, 100, 0));
+    background.setFillColor(Color(0, 100, 0));
 
-	PhysicsRectangle bar;
-	bar.setSize(Vector2f(700, 50));
-	bar.setCenter(Vector2f(350, 600));
-	bar.setFillColor(Color(100, 0, 0));
+    PhysicsRectangle bar;
+    bar.setSize(Vector2f(700, 50));
+    bar.setCenter(Vector2f(350, 600));
+    bar.setFillColor(Color(100, 0, 0));
 
     PhysicsRectangle counter;
-	counter.setSize(Vector2f(700, 50));
-	counter.setCenter(Vector2f(350, 450));
-	counter.setFillColor(Color(100, 0, 0));
+    counter.setSize(Vector2f(700, 50));
+    counter.setCenter(Vector2f(350, 450));
+    counter.setFillColor(Color(100, 0, 0));
 
-	PhysicsRectangle counter2;
-	counter2.setSize(Vector2f(700, 50));
-	counter2.setCenter(Vector2f(350, 300));
-	counter2.setFillColor(Color(100, 0, 0));
+    PhysicsRectangle counter2;
+    counter2.setSize(Vector2f(700, 50));
+    counter2.setCenter(Vector2f(350, 300));
+    counter2.setFillColor(Color(100, 0, 0));
 
-	PhysicsRectangle counter3;
-	counter3.setSize(Vector2f(700, 50));
-	counter3.setCenter(Vector2f(350, 150));
-	counter3.setFillColor(Color(100, 0, 0));
+    PhysicsRectangle counter3;
+    counter3.setSize(Vector2f(700, 50));
+    counter3.setCenter(Vector2f(350, 150));
+    counter3.setFillColor(Color(100, 0, 0));
     Texture redTex;
     LoadTex(redTex, "images/person.png");
     PhysicsShapeList<PhysicsSprite> ducks;
@@ -152,6 +147,7 @@ int main()
     PhysicsShapeList<PhysicsSprite> customers;
     PhysicsShapeList<PhysicsSprite> jocks;
     PhysicsShapeList<PhysicsSprite> patrons;
+	PhysicsShapeList<PhysicsSprite> emptyBeers;
     Font fnt;
     if (!fnt.loadFromFile("arial.ttf")) {
         cout << "Could not load font." << endl;
@@ -170,12 +166,12 @@ int main()
         if (crossBow.getCenter().y == 600 - (sz.y / 2)) {
             bottomPos = true;
         }
-        else{
+        else {
             bottomPos = false;
         }
         if (crossBow.getCenter().y == 150 - (sz.y / 2)) {
             topPos = true;
-		}
+        }
         else {
             topPos = false;
         }
@@ -205,12 +201,12 @@ int main()
                 world.AddPhysicsBody(arrow);
                 arrow.setTexture(arrowTex);
                 Vector2f sz = arrow.getSize();
-                arrow.onCollision = [&world, &arrow, &arrows, &arrowsList, &left, &right, &crossBow, &score, &loseSound ](PhysicsBodyCollisionResult result) {
+                arrow.onCollision = [&world, &arrow, &arrows, &arrowsList, &left, &right, &crossBow, &score, &loseSound, &emptyBeers, &testTex](PhysicsBodyCollisionResult result) {
                     if (result.object2 == left) {
                         world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
                         arrows = arrows - 1;
-						loseSound.play();
+                        loseSound.play();
                     }
                     else if (result.object2 == crossBow) {
                         arrowsList.QueueRemove(arrow);
@@ -220,8 +216,24 @@ int main()
                     else if (result.object2 == right) {
                         world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
-                    };
-                    };
+                    }
+                    else if (result.object2 != left && result.object2 != right && result.object2 != crossBow) {
+                        Vector2f arrowPos = arrow.getCenter();
+                        world.RemovePhysicsBody(result.object1);
+                        arrowsList.QueueRemove(arrow);
+                        PhysicsSprite& emptyBeer = emptyBeers.Create();
+                        emptyBeer.setTexture(testTex);
+                        emptyBeer.setCenter(Vector2f(arrowPos.x + 100, arrowPos.y));
+                        world.AddPhysicsBody(emptyBeer);
+                        emptyBeer.setVelocity(Vector2f(0.5, 0));
+                        emptyBeer.onCollision = [&world, &emptyBeer, &emptyBeers, &right](PhysicsBodyCollisionResult result) {
+                            if (result.object2 == right) {
+                                world.RemovePhysicsBody(result.object1);
+                                emptyBeers.QueueRemove(emptyBeer);
+                            }
+                            };
+                    }
+					};
             }
             if (duckMS > 2000) { //the speed at which the ducks appear
                 duckMS = 0;
@@ -232,7 +244,7 @@ int main()
                     Vector2f sz = duck.getSize();
                     duck.setCenter(Vector2f(x, 500 + (sz.y / 2)));
                     duck.setVelocity(Vector2f(0.3, 0));
-					Vector2f duckVelocity = Vector2f(0.3, 0);
+                    Vector2f duckVelocity = Vector2f(0.3, 0);
                     world.AddPhysicsBody(duck);
 
                     duck.onCollision =
@@ -250,7 +262,7 @@ int main()
                             score += 10;
                             popSound.play();
                         }
-						}
+                        }
 
                     ;
                 }
@@ -361,15 +373,19 @@ int main()
                 window.draw((PhysicsSprite&)patron);
             }
             window.draw(bar);
-			window.draw(counter);
-			window.draw(counter2);
-			window.draw(counter3);
+            window.draw(counter);
+            window.draw(counter2);
+            window.draw(counter3);
             for (PhysicsShape& arrow : arrowsList) {
                 window.draw((PhysicsSprite&)arrow);
+            }
+            for (PhysicsShape& emptyBeer : emptyBeers) {
+                window.draw((PhysicsSprite&)emptyBeer);
             }
             patrons.DoRemovals();
             jocks.DoRemovals();
             customers.DoRemovals();
+			emptyBeers.DoRemovals();
             window.draw(crossBow);
             Text scoreText;
             window.draw(left);
