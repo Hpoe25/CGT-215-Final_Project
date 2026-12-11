@@ -16,7 +16,6 @@ using namespace sfp;
 
 
 
-const float KB_SPEED = 0.2;
 
 void LoadTex(Texture& tex, string filename) {
     if (!tex.loadFromFile(filename)) {
@@ -120,8 +119,6 @@ int main()
     crossBow.setStatic(true);
     Texture arrowTex;
     LoadTex(arrowTex, "images/beer.png");
-    bool drawingArrow(false);
-    bool GameOver(false);
 
     PhysicsRectangle top;
     top.setSize(Vector2f(800, 10));
@@ -217,7 +214,7 @@ int main()
                 moveMS = 0;
                 atEdge = true;
             }
-            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS >= 200 && byTapper) {
+            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS >= 2000 && byTapper) {
                 PhysicsSprite& arrow = arrowsList.Create();
                 beerMS = 0;
                 Vector2f cpos = crossBow.getCenter();
@@ -233,15 +230,6 @@ int main()
                         lives = lives - 1;
                         glassSound.play();
                     }
-                    else if (result.object2 == crossBow) {
-                        arrowsList.QueueRemove(arrow);
-                        world.RemovePhysicsBody(result.object1);
-                        score += 20; // gain points when the arrow hits the crossbow
-                    }
-                    else if (result.object2 == right) {
-                        world.RemovePhysicsBody(result.object1);
-                        arrowsList.QueueRemove(arrow);
-                    }
                     else if (result.object2 != left && result.object2 != right && result.object2 != crossBow) {
                         Vector2f arrowPos = arrow.getCenter();
                         world.RemovePhysicsBody(result.object1);
@@ -251,10 +239,11 @@ int main()
                         emptyBeer.setCenter(Vector2f(arrowPos.x + 100, arrowPos.y));
                         world.AddPhysicsBody(emptyBeer);
                         emptyBeer.setVelocity(Vector2f(0.1, 0));
-                        emptyBeer.onCollision = [&world, &emptyBeer, &emptyBeers, &right](PhysicsBodyCollisionResult result) {
+                        emptyBeer.onCollision = [&world, &emptyBeer, &emptyBeers, &right, &score](PhysicsBodyCollisionResult result) {
                             if (result.object2 == right) {
                                 world.RemovePhysicsBody(result.object1);
                                 emptyBeers.QueueRemove(emptyBeer);
+								score = score + 5;
                             }
                             };
                     }
@@ -273,7 +262,7 @@ int main()
                     world.AddPhysicsBody(duck);
 
                     duck.onCollision =
-                        [&drawingArrow, &world, &duck, &ducks, &score, &right, &lives, &left, &arrowsList, &popSound, &crossBow, &duckVelocity, &loseSound]
+                        [&world, &duck, &ducks, &score, &right, &lives, &left, &arrowsList, &popSound, &crossBow, &duckVelocity, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             ducks.QueueRemove(duck);
@@ -303,7 +292,7 @@ int main()
                     customer.setVelocity(Vector2f(0.3, 0));
                     world.AddPhysicsBody(customer);
                     customer.onCollision =
-                        [&drawingArrow, &world, &customer, &customers, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
+                        [&world, &customer, &customers, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             customers.QueueRemove(customer);
@@ -332,7 +321,7 @@ int main()
                     jock.setVelocity(Vector2f(0.3, 0));
                     world.AddPhysicsBody(jock);
                     jock.onCollision =
-                        [&drawingArrow, &world, &jock, &jocks, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
+                        [&world, &jock, &jocks, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             jocks.QueueRemove(jock);
@@ -361,7 +350,7 @@ int main()
                     patron.setVelocity(Vector2f(0.3, 0));
                     world.AddPhysicsBody(patron);
                     patron.onCollision =
-                        [&drawingArrow, &world, &patron, &patrons, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
+                        [& world, & patron, & patrons, & right, & lives, & left, & arrowsList, & score, & popSound, & loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             patrons.QueueRemove(patron);
