@@ -45,6 +45,24 @@ void MoveCrossbow(PhysicsSprite& crossbow, int elapsedMS) {
         atEdge = false;
         byTapper = true;
     }
+    if (Keyboard::isKeyPressed(Keyboard::Up) && atEdge && topPos) { // so the player can press up and go to the first bar
+        Vector2f sz(crossbow.getSize());
+        Vector2f newPos(crossbow.getCenter());
+        newPos.y = 600 - (sz.y / 2);
+        newPos.x = 750;
+        crossbow.setCenter(newPos);
+        atEdge = false;
+        byTapper = true;
+	}
+	if (Keyboard::isKeyPressed(Keyboard::Down) && atEdge && bottomPos) { // so the player can press down and go to the last bar
+        Vector2f sz(crossbow.getSize());
+        Vector2f newPos(crossbow.getCenter());
+        newPos.y = 150 - (sz.y / 2);
+        newPos.x = 750;
+        crossbow.setCenter(newPos);
+        atEdge = false;
+        byTapper = true;
+    }
 }
 
 Vector2f GetTextSize(Text text) {
@@ -54,10 +72,10 @@ Vector2f GetTextSize(Text text) {
 
 int main()
 {
-    RenderWindow window(VideoMode(800, 600), "Duck Shooter");
+    RenderWindow window(VideoMode(800, 600), "Tapper");
     World world(Vector2f(0, 0));
     int score(0);
-    int arrows(3); // number of arrows the player has
+    int lives(3); // number of lives the player has
 
     SoundBuffer popBuffer;
     if (!popBuffer.loadFromFile("points.ogg")) {
@@ -69,7 +87,14 @@ int main()
         cout << "coul not load lose.ogg" << endl;
         exit(5);
     }
+	SoundBuffer glassBuffer;
+    if (!glassBuffer.loadFromFile("glass.ogg")) {
+        cout << "coul not load glass.ogg" << endl;
+        exit(5);
+	}
+	Sound glassSound;
     Sound popSound;
+	glassSound.setBuffer(glassBuffer);
     popSound.setBuffer(popBuffer);
     Sound loseSound;
     loseSound.setBuffer(loseBuffer);
@@ -162,7 +187,7 @@ int main()
     long jockMS(0);
     long patronMS(0);
     long moveMS(0);
-    while ((arrows > 0)) {
+    while ((lives > 0)) {
         if (crossBow.getCenter().y == 600 - (sz.y / 2)) {
             bottomPos = true;
         }
@@ -201,12 +226,12 @@ int main()
                 world.AddPhysicsBody(arrow);
                 arrow.setTexture(arrowTex);
                 Vector2f sz = arrow.getSize();
-                arrow.onCollision = [&world, &arrow, &arrows, &arrowsList, &left, &right, &crossBow, &score, &loseSound, &emptyBeers, &testTex](PhysicsBodyCollisionResult result) {
+                arrow.onCollision = [&world, &arrow, &lives, &arrowsList, &left, &right, &crossBow, &score, &glassSound, &emptyBeers, &testTex](PhysicsBodyCollisionResult result) {
                     if (result.object2 == left) {
                         world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
-                        arrows = arrows - 1;
-                        loseSound.play();
+                        lives = lives - 1;
+                        glassSound.play();
                     }
                     else if (result.object2 == crossBow) {
                         arrowsList.QueueRemove(arrow);
@@ -225,7 +250,7 @@ int main()
                         emptyBeer.setTexture(testTex);
                         emptyBeer.setCenter(Vector2f(arrowPos.x + 100, arrowPos.y));
                         world.AddPhysicsBody(emptyBeer);
-                        emptyBeer.setVelocity(Vector2f(0.5, 0));
+                        emptyBeer.setVelocity(Vector2f(0.1, 0));
                         emptyBeer.onCollision = [&world, &emptyBeer, &emptyBeers, &right](PhysicsBodyCollisionResult result) {
                             if (result.object2 == right) {
                                 world.RemovePhysicsBody(result.object1);
@@ -248,12 +273,12 @@ int main()
                     world.AddPhysicsBody(duck);
 
                     duck.onCollision =
-                        [&drawingArrow, &world, &duck, &ducks, &score, &right, &arrows, &left, &arrowsList, &popSound, &crossBow, &duckVelocity, &loseSound]
+                        [&drawingArrow, &world, &duck, &ducks, &score, &right, &lives, &left, &arrowsList, &popSound, &crossBow, &duckVelocity, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             ducks.QueueRemove(duck);
                             world.RemovePhysicsBody(duck);
-                            arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen
+                            lives = lives - 1; // lose an life when a duck reaches the right side of the screen
                             loseSound.play();
                         }
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
@@ -278,12 +303,12 @@ int main()
                     customer.setVelocity(Vector2f(0.3, 0));
                     world.AddPhysicsBody(customer);
                     customer.onCollision =
-                        [&drawingArrow, &world, &customer, &customers, &right, &arrows, &left, &arrowsList, &score, &popSound, &loseSound]
+                        [&drawingArrow, &world, &customer, &customers, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             customers.QueueRemove(customer);
                             world.RemovePhysicsBody(customer);
-                            arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen 
+                            lives = lives - 1; // lose an life when a duck reaches the right side of the screen 
                             loseSound.play();
                         }
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
@@ -307,12 +332,12 @@ int main()
                     jock.setVelocity(Vector2f(0.3, 0));
                     world.AddPhysicsBody(jock);
                     jock.onCollision =
-                        [&drawingArrow, &world, &jock, &jocks, &right, &arrows, &left, &arrowsList, &score, &popSound, &loseSound]
+                        [&drawingArrow, &world, &jock, &jocks, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             jocks.QueueRemove(jock);
                             world.RemovePhysicsBody(jock);
-                            arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen 
+                            lives = lives - 1; // lose an arrow when a duck reaches the right side of the screen 
                             loseSound.play();
                         }
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
@@ -336,12 +361,12 @@ int main()
                     patron.setVelocity(Vector2f(0.3, 0));
                     world.AddPhysicsBody(patron);
                     patron.onCollision =
-                        [&drawingArrow, &world, &patron, &patrons, &right, &arrows, &left, &arrowsList, &score, &popSound, &loseSound]
+                        [&drawingArrow, &world, &patron, &patrons, &right, &lives, &left, &arrowsList, &score, &popSound, &loseSound]
                         (PhysicsBodyCollisionResult result) {
                         if (result.object2 == right) { //  ducks disappear when they reach the right side of the screen
                             patrons.QueueRemove(patron);
                             world.RemovePhysicsBody(patron);
-                            arrows = arrows - 1; // lose an arrow when a duck reaches the right side of the screen 
+                            lives = lives - 1; // lose an life when a duck reaches the right side of the screen 
                             loseSound.play();
                         }
                         else if (result.object2 == left) { //  ducks disappear when they reach the left side of the screen
@@ -394,7 +419,7 @@ int main()
             scoreText.setPosition(Vector2f(790 - GetTextSize(scoreText).x, 550));
             window.draw(scoreText);
             Text arrowCountText;
-            arrowCountText.setString(to_string(arrows));
+            arrowCountText.setString(to_string(lives));
             arrowCountText.setFont(fnt);
             arrowCountText.setPosition(Vector2f(20 - GetTextSize(arrowCountText).x, 550));
             window.draw(arrowCountText);
