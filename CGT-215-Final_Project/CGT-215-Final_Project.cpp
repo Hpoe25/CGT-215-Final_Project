@@ -214,7 +214,7 @@ int main()
                 moveMS = 0;
                 atEdge = true;
             }
-            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS >= 2000 && byTapper) {
+            if (Keyboard::isKeyPressed(Keyboard::Space) && beerMS >= 500 && byTapper) {
                 PhysicsSprite& arrow = arrowsList.Create();
                 beerMS = 0;
                 Vector2f cpos = crossBow.getCenter();
@@ -223,31 +223,36 @@ int main()
                 world.AddPhysicsBody(arrow);
                 arrow.setTexture(arrowTex);
                 Vector2f sz = arrow.getSize();
-                arrow.onCollision = [&world, &arrow, &lives, &arrowsList, &left, &right, &crossBow, &score, &glassSound, &emptyBeers, &testTex](PhysicsBodyCollisionResult result) {
+                PhysicsSprite& emptyBeer = emptyBeers.Create();
+                arrow.onCollision = [&world, &arrow, &lives, &arrowsList, &left, &right, &crossBow, &score, &glassSound, &emptyBeers,&popSound, &testTex, &emptyBeer](PhysicsBodyCollisionResult result) {
                     if (result.object2 == left) {
                         world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
                         lives = lives - 1;
                         glassSound.play();
                     }
-                    else if (result.object2 != left && result.object2 != right && result.object2 != crossBow) {
+                    else if (result.object2 != emptyBeer) {
                         Vector2f arrowPos = arrow.getCenter();
                         world.RemovePhysicsBody(result.object1);
                         arrowsList.QueueRemove(arrow);
-                        PhysicsSprite& emptyBeer = emptyBeers.Create();
                         emptyBeer.setTexture(testTex);
                         emptyBeer.setCenter(Vector2f(arrowPos.x + 100, arrowPos.y));
                         world.AddPhysicsBody(emptyBeer);
-                        emptyBeer.setVelocity(Vector2f(0.1, 0));
-                        emptyBeer.onCollision = [&world, &emptyBeer, &emptyBeers, &right, &score](PhysicsBodyCollisionResult result) {
+                        emptyBeer.setVelocity(Vector2f(0.3, 0));
+                        emptyBeer.onCollision = [&world, &emptyBeer, &emptyBeers, &right, &score, &arrow, &popSound](PhysicsBodyCollisionResult result) {
                             if (result.object2 == right) {
                                 world.RemovePhysicsBody(result.object1);
                                 emptyBeers.QueueRemove(emptyBeer);
-								score = score + 5;
+                                score = score + 5;
+								popSound.play();
                             }
+                            else if (result.object2 != right) {
+                                world.RemovePhysicsBody(emptyBeer);
+                                emptyBeers.QueueRemove(emptyBeer);
                             };
-                    }
-					};
+                            };
+                    };
+                    };
             }
             if (duckMS > 2000) { //the speed at which the ducks appear
                 duckMS = 0;
